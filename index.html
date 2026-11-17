@@ -779,7 +779,7 @@ function setMeta(note) {
 }
 function isNoteRow(r) {
   const c = (r[0] || '').trim();
-  return /^Board:/i.test(c) || /^Last updated/i.test(c) || /^pCRA \(/i.test(c) ||
+  return /^Board:/i.test(c) || /^Last updated/i.test(c) || /^pCRA \(/i.test(c) || /^xwOBA \(/i.test(c) ||
          /^CL = Closer/i.test(c) || /^Orange row/i.test(c);
 }
 
@@ -902,10 +902,10 @@ function renderStatboard(rows, tabIdx) {
     'Past Month Board': ['RA9-WAR', 'speX', 'xERA', 'BB%', 'ZCon-OSw%'],
   };
   // Display order for the stat boards (sheet order is kept for anything that
-  // reads the tab by column letter; Whiff% and Z-O+ sit after SP there).
+  // reads the tab by column letter; FBv and Z-O+ sit after SP there).
   // Columns not listed keep their sheet order after these.
-  const STAT_ORDER = ['IP', 'ERA', 'WHIP', 'xFIP', 'SIERA', 'pCRA', 'K%', 'K-BB%', 'SwStr%', 'CSW%',
-                      'Whiff%', 'Z-O+', 'Stuff+', 'Str-ICR', 'PLV', 'WPA/LI', 'RP Score'];
+  const STAT_ORDER = ['IP', 'ERA', 'WHIP', 'xFIP', 'SIERA', 'xwOBA', 'K%', 'K-BB%', 'SwStr%', 'CSW%',
+                      'Z-O+', 'Stuff+', 'Str-ICR', 'PLV', 'WPA/LI', 'FBv', 'RP Score'];
   const COL_ORDER = { 'RP Leaderboard': STAT_ORDER, 'Past Month Board': STAT_ORDER };
   const hidden = new Set((HIDE_COLS[TABS[tabIdx] && TABS[tabIdx].sheet] || []).map(s => s.toUpperCase()));
   hidden.add('FGID');        // FanGraphs id: plumbing for the gmLI graph, never shown
@@ -2080,6 +2080,12 @@ function tidyBoardNotes(list) {
     if (/^pCRA \(/i.test(n.trim())) {
       pcra = 'pCRA = Predictive Classified Run Average (lower = better)' +
              (/pCRA not loaded/i.test(n) ? ' · not loaded this run' : '');
+      continue;
+    }
+    if (/^xwOBA \(/i.test(n.trim())) {
+      pcra = 'xwOBA = Statcast expected wOBA allowed (lower = better), Baseball Savant, full season incl. any starts';
+      const rest = n.split('|').slice(1).join('|').trim();
+      if (rest) out.push(rest);
       continue;
     }
     out.push(n);
