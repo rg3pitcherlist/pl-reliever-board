@@ -566,6 +566,12 @@ const TABS = [
    Weights tab matches stats by name, so renaming there would break scoring) —
    this just shortens the header on screen. */
 const HEADER_ALIAS = { 'ZCon-OSw%': 'Zc-Os%', 'Str-ICR': 'Str%-\u200bICR' };  // ZWSP lets it wrap after the hyphen
+/* The RP Leaderboard's Stuff+ is Pitcher List's own model (Kyle Bland's plvStuff+), so it's
+   labelled that way there. Other boards keep FanGraphs' Stuff+ and its plain name. */
+const PL_STUFF_TABS = new Set(['RP Leaderboard']);
+function aliasFor(sheetName) {
+  return PL_STUFF_TABS.has(sheetName) ? Object.assign({ 'Stuff+': 'plvStuff+' }, HEADER_ALIAS) : HEADER_ALIAS;
+}
 
 /* Publish dates for each ranking period (footer + graph x-axis). */
 const RANK_DATES = {
@@ -961,7 +967,8 @@ function renderStatboard(rows, tabIdx) {
        (showRank ? ' class="has-rank"' : '') + '><thead><tr>';
   if (showRank) h += sortableTh('#', 'rank', tabIdx, true);
   h += sortableTh('Player', 'player', tabIdx, false);
-  for (const i of cols) h += sortableTh(HEADER_ALIAS[header[i]] || header[i], i, tabIdx, true);
+  const ALIAS = aliasFor(TABS[tabIdx] && TABS[tabIdx].sheet);
+  for (const i of cols) h += sortableTh(ALIAS[header[i]] || header[i], i, tabIdx, true);
   h += '</tr></thead><tbody>';
   const plLink = !!(TABS[tabIdx] && TABS[tabIdx].plPages) && !gmliClick;
   for (const r of data) {
@@ -993,8 +1000,8 @@ function renderStatboard(rows, tabIdx) {
   // leftover leading pipes/space rather than expecting one.
   metaNote = metaNote.replace(BOARD_LABEL_RE, '').replace(/^[\s|]+/, '');
   // Keep the legend's stat name matching the shortened column header
-  Object.keys(HEADER_ALIAS).forEach(k => {
-    metaNote = metaNote.split(k).join(HEADER_ALIAS[k]);
+  Object.keys(ALIAS).forEach(k => {
+    metaNote = metaNote.split(k).join(ALIAS[k]);
   });
 
   /* Rolling-30-day phase only: 50-pitch PLV minimum + friendlier window label.
@@ -1678,7 +1685,7 @@ function offseasonNotes(variant) {
     'Z-O+: 2026 relief innings only',
     (variant === 'outlook' ? 'SwStr%' : 'SwStr% and CSW%') +
       ': Pitcher List’s own numbers (FanGraphs for pitchers below PL’s minimum)',
-    'Stuff+ = Pitcher List Stuff+ (min ' + STUFF_MIN_PITCHES + ' pitches)',
+    'plvStuff+ = Pitcher List plvStuff+ (min ' + STUFF_MIN_PITCHES + ' pitches)',
   ].filter(Boolean);
 }
 
@@ -1762,7 +1769,7 @@ function offseasonStatSpec(L, sc, nameOf, variant) {
     { label: 'SD-MD',  get: r => raw(r, sc.sdmd) },
     { label: 'WPA/LI', get: r => fix2(A(r).wpali) },
     { label: 'PLV',    get: r => fix2(L.plv.get(normName(nameOf(r)))) },
-    { label: 'Stuff+', get: r => int0(L.stuff.get(normName(nameOf(r)))) },
+    { label: 'plvStuff+', get: r => int0(L.stuff.get(normName(nameOf(r)))) },
     { label: 'Z-O+',   get: r => int0(L.zo.get(normName(nameOf(r)))) },
     { label: 'SwStr%', get: r => { const p = P(r); return p && real(p.sw)  ? txt(p.sw)  : raw(r, sc.sw); } },
     { label: 'CSW%',   get: r => { const p = P(r); return p && real(p.csw) ? txt(p.csw) : txt(A(r).csw); } },
@@ -1934,7 +1941,7 @@ function renderCloserOutlook(rows, L) {
   // IP is narrow (values like "64.1") so the stat block starts further left,
   // leaving the contract column more room.
   const STAT_W = { 'IP': 4.6, 'SIERA': 4.9, 'SV+HLD': 5.5, 'SD-MD': 4.8, 'WPA/LI': 5.6, 'PLV': 4.8,
-                   'Stuff+': 5.3, 'Z-O+': 5.9, 'SwStr%': 5.9, 'CSW%': 5.5, 'K-BB%': 5.6 };
+                   'plvStuff+': 5.3, 'Z-O+': 5.9, 'SwStr%': 5.9, 'CSW%': 5.5, 'K-BB%': 5.6 };
   // Column widths (% of the card), shared by every card so columns line up.
   // The tables don't scroll — they fit the card — so on narrow screens long
   // text ellipsizes (full value on hover) instead of the table sliding.
